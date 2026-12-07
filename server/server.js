@@ -1,9 +1,15 @@
 const dns = require("dns");
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
-const app = require("./src/app");
 require("dotenv").config();
+
+if (process.env.VERCEL !== "1") {
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+}
+
+const app = require("./src/app");
 const dbConn = require("./src/config/db");
+
 const PORT = process.env.PORT || 3000;
+
 const startServer = async () => {
   try {
     await dbConn();
@@ -14,4 +20,9 @@ const startServer = async () => {
     console.log("error", err);
   }
 };
-startServer();
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
